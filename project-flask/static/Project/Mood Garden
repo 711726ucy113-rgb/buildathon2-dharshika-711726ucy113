@@ -1,0 +1,31 @@
+import streamlit as st
+import pandas as pd
+from datetime import date
+
+st.title("🌱 Mood Garden")
+
+MOODS = {"😡 Angry": 1, "😢 Sad": 2, "😐 Okay": 3, "🙂 Good": 4, "🤩 Amazing": 5}
+FLOWERS = {1: "🥀", 2: "🌧️", 3: "🌱", 4: "🌼", 5: "🌻"}
+
+if "log" not in st.session_state:
+    st.session_state.log = []
+
+mood = st.selectbox("How are you feeling today?", list(MOODS))
+note = st.text_input("One line about your day (optional)")
+
+if st.button("Plant it 🌿"):
+    st.session_state.log.append(
+        {"date": date.today(), "score": MOODS[mood], "note": note}
+    )
+
+if st.session_state.log:
+    df = pd.DataFrame(st.session_state.log)
+
+    st.subheader("Your garden")
+    st.markdown("# " + " ".join(FLOWERS[s] for s in df["score"]))
+
+    st.subheader("Mood trend")
+    st.line_chart(df["score"])
+
+    st.metric("Average mood", round(df["score"].mean(), 2))
+    st.dataframe(df)
